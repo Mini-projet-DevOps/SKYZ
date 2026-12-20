@@ -1,1 +1,38 @@
 @import "tailwindcss";
+
+@theme {
+  /* Couleurs Stitch */
+  --color-primary: #4f46e5;
+  --color-on-primary: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #f8fafc;
+  --color-on-surface: #0f172a;
+  --color-on-surface-muted: #64748b;
+  --color-border: #e2e8f0;
+  --color-success: #10b981;
+  --color-error: #ef4444;
+  --color-error-container: #fee2e2;
+  --color-on-error-container: #b91c1c;
+
+  /* Espacements (Gutters) */
+  --spacing-gutter-xs: 0.25rem;
+  --spacing-gutter-sm: 0.5rem;
+  --spacing-gutter-md: 1rem;
+  --spacing-gutter-lg: 1.5rem;
+
+  /* Typographie */
+  --font-headline: "Plus Jakarta Sans", "Inter", sans-serif;
+  --font-label: "Inter", sans-serif;
+  --text-headline-lg: 1.5rem;
+  --text-headline-md: 1.25rem;
+  --text-title-md: 1rem;
+  --text-label-lg: 0.875rem;
+  --text-label-md: 0.8125rem;
+  --text-label-sm: 0.75rem;
+}
+
+body {
+  background-color: var(--color-surface-subtle);
+  color: var(--color-on-surface);
+  font-family: var(--font-label);
+}
