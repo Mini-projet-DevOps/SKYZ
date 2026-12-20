@@ -1,0 +1,48 @@
+services:
+  # 🗄️ Base de données PostgreSQL
+  postgres_db:
+    image: postgres:16-alpine
+    container_name: skyz_postgres_prod
+    restart: always
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-skyz_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-skyz_password}
+      POSTGRES_DB: ${POSTGRES_DB:-skyz_exam_db}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_prod_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-skyz_user} -d ${POSTGRES_DB:-skyz_exam_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ⚙️ Backend NestJS (Image Docker Hub)
+  backend:
+    image: samylgn/skyz-backend:latest
+    container_name: skyz_backend_prod
+    restart: always
+    depends_on:
+      postgres_db:
+        condition: service_healthy
+    environment:
+      PORT: ${BACKEND_PORT:-3000}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-skyz_user}:${POSTGRES_PASSWORD:-skyz_password}@postgres_db:5432/${POSTGRES_DB:-skyz_exam_db}?schema=public
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
+      JWT_SECRET: ${JWT_SECRET:-change_me_in_production}
+    ports:
+      - "${BACKEND_PORT:-3000}:${BACKEND_PORT:-3000}"
+
+  # 🎨 Frontend React (Image Docker Hub)
+  frontend:
+    image: samylgn/skyz-frontend:latest
+    container_name: skyz_frontend_prod
+    restart: always
+    depends_on:
+      - backend
+    ports:
+      - "${FRONTEND_PORT:-5173}:80"
+
+volumes:
+  postgres_prod_data:

@@ -41,20 +41,38 @@ _(Modifiez les variables dans `.env` si nécessaire)._
 
 ### 3. Lancer l'ensemble de l'application
 
+Le projet propose deux modes d'exécution distincts selon l'environnement :
+
+#### 🛠️ Mode Développement (Compilation locale depuis le code source)
+Utilise `docker-compose.yml` pour reconstruire et exécuter les conteneurs en local :
+
 ```bash
 docker compose up --build -d
+```
+
+#### 🛠️ Mode Production / Démonstration (Images pré-compilées depuis Docker Hub)
+Utilise `docker-compose.prod.yml` pour télécharger et déployer directement les images publiques publiées par la CI/CD sans recompiler le code :
+
+```bash
+docker compose -f docker-compose.prod.yml pull
+docker compose -f docker-compose.prod.yml up -d
 ```
 
 Une fois les conteneurs démarrés, les services sont accessibles aux adresses suivantes :
 
 - **Application Frontend :** `http://localhost:5173`
 - **API Backend & Healthcheck :** `http://localhost:3000/`
+- **Documentation Swagger :** `http://localhost:3000/api/docs`
 - **Base de données PostgreSQL :** `localhost:5432`
 
 Pour arrêter proprement les services :
 
 ```bash
+# En développement
 docker compose down
+
+# En production / démonstration
+docker compose -f docker-compose.prod.yml down
 ```
 
 ---
@@ -79,6 +97,7 @@ SKYZ/
 ├── frontend/            # Interface utilisateur React + Vite + Nginx
 ├── .env.example         # Modèle des variables d'environnement
 ├── docker-compose.yml   # Orchestration des 3 conteneurs (Front, Back, DB)
+├── docker-compose.prod.yml # Orchestration production via images Docker Hub
 └── README.md            # Documentation principale du projet
 ```
 
