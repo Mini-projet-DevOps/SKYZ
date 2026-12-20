@@ -8,9 +8,122 @@ datasource db {
   provider = "postgresql"
 }
 
+enum Role {
+  ADMIN
+  DIRECTION
+  ENSEIGNANT
+  PARENT
+  ELEVE
+}
+
+enum TypeEvaluation {
+  DEVOIR
+  COMPOSITION
+  CONTROLE
+}
+
 model User {
-  id        Int      @id @default(autoincrement())
-  email     String   @unique
-  name      String?
-  createdAt DateTime @default(now())
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  motDePasse   String
+  nom          String
+  prenom       String
+  role         Role     @default(ELEVE)
+  createdAt    DateTime @default(now())
+
+  // Relations Enseignant
+  enseignements Enseignement[]
+
+  // Relations Élève
+  classeId     Int?
+  classe       Classe?        @relation("ClasseEleves", fields: [classeId], references: [id])
+  notes        Note[]
+  bulletins    Bulletin[]
+
+  // Relation Multi-enfants (Parent <-> Élèves)
+  enfants      User[]         @relation("ParentEnfants")
+  parents      User[]         @relation("ParentEnfants")
+}
+
+model Trimestre {
+  id                     Int          @id @default(autoincrement())
+  nom                    String       // ex: "Trimestre 1 - 2026/2027"
+  dateDebut              DateTime
+  dateFin                DateTime
+  maxEvaluationsParJour  Int          @default(2)
+  evaluations            Evaluation[]
+  bulletins              Bulletin[]
+}
+
+model Classe {
+  id            Int            @id @default(autoincrement())
+  nom           String         @unique // ex: "3ème A", "Terminale S"
+  niveau        String         // ex: "3ème", "Terminale"
+  eleves        User[]         @relation("ClasseEleves")
+  enseignements Enseignement[]
+  bulletins     Bulletin[]
+}
+
+model Matiere {
+  id            Int            @id @default(autoincrement())
+  nom           String         @unique // ex: "Mathématiques", "Physique"
+  enseignements Enseignement[]
+}
+
+// Table pivot reliant Classe, Matière, Enseignant et Coefficient
+model Enseignement {
+  id           Int          @id @default(autoincrement())
+  coefficient  Float        @default(1.0)
+  classeId     Int
+  classe       Classe       @relation(fields: [classeId], references: [id])
+  matiereId    Int
+  matiere      Matiere      @relation(fields: [matiereId], references: [id])
+  enseignantId Int
+  enseignant   User         @relation(fields: [enseignantId], references: [id])
+  evaluations  Evaluation[]
+
+  @@unique([classeId, matiereId])
+}
+
+model Evaluation {
+  id             Int            @id @default(autoincrement())
+  titre          String         // ex: "Devoir Surveillé n°1"
+  type           TypeEvaluation @default(DEVOIR)
+  date           DateTime
+  coefficient    Float          @default(1.0)
+  enseignementId Int
+  enseignement   Enseignement   @relation(fields: [enseignementId], references: [id])
+  trimestreId    Int
+  trimestre      Trimestre      @relation(fields: [trimestreId], references: [id])
+  notes          Note[]
+}
+
+model Note {
+  id           Int        @id @default(autoincrement())
+  valeur       Float?     // Null si l'élève est absent
+  estAbsent    Boolean    @default(false) // Indispensable pour les tests unitaires cas limites
+  appreciation String?
+  evaluationId Int
+  evaluation   Evaluation @relation(fields: [evaluationId], references: [id])
+  eleveId      Int
+  eleve        User       @relation(fields: [eleveId], references: [id])
+
+  @@unique([evaluationId, eleveId])
+}
+
+model Bulletin {
+  id              Int       @id @default(autoincrement())
+  moyenneGenerale Float
+  rang            Int?
+  decision        String?   // ex: "Admis", "Tableau d'honneur"
+  appreciationGen String?
+  dateGeneration  DateTime  @default(now())
+  eleveId         Int
+  eleve           User      @relation(fields: [eleveId], references: [id])
+  classeId        Int
+  classe          Classe    @relation(fields: [classeId], references: [id])
+  trimestreId     Int
+  trimestre       Trimestre @relation(fields: [trimestreId], references: [id])
+
+  @@unique([eleveId, trimestreId])
 }
