@@ -1,27 +1,28 @@
 import { UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
-import { HashHelper } from '../common/utils/hash.helper';
-import { TokenHelper } from '../common/utils/token.helper';
-import { PrismaService } from '../../prisma/prisma.service';
-import { AuthentificationService, hashToken } from './authentification.service';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { HashHelper } from '../common/utils/hash.helper.js';
+import { TokenHelper } from '../common/utils/token.helper.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+import { AuthentificationService, hashToken } from './authentification.service.js';
 
-jest.mock('../../prisma/prisma.service', () => ({
+vi.mock('../prisma/prisma.service.js', () => ({
   PrismaService: class {},
 }));
-jest.mock('../../common/utils/hash.helper', () => ({
-  HashHelper: { comparePassword: jest.fn() },
+vi.mock('../common/utils/hash.helper.js', () => ({
+  HashHelper: { comparePassword: vi.fn() },
 }));
-jest.mock('../../common/utils/token.helper', () => ({
+vi.mock('../common/utils/token.helper.js', () => ({
   TokenHelper: {
-    verifyRefreshToken: jest.fn(),
-    generateAccessToken: jest.fn(),
-    generateRefreshToken: jest.fn(),
+    verifyRefreshToken: vi.fn(),
+    generateAccessToken: vi.fn(),
+    generateRefreshToken: vi.fn(),
   },
 }));
 
 const prisma = {
-  user: { findUnique: jest.fn(), update: jest.fn(), updateMany: jest.fn() },
+  user: { findUnique: vi.fn(), update: vi.fn(), updateMany: vi.fn() },
 };
 const user = {
   id: 1,
@@ -36,10 +37,10 @@ describe('AuthentificationService', () => {
   let service: AuthentificationService;
 
   beforeEach(async () => {
-    jest.resetAllMocks();
-    jest.mocked(TokenHelper.generateAccessToken).mockReturnValue('access');
-    jest.mocked(TokenHelper.generateRefreshToken).mockReturnValue('refresh');
-    jest.mocked(TokenHelper.verifyRefreshToken).mockReturnValue({ userId: 1 } as never);
+    vi.resetAllMocks();
+    vi.mocked(TokenHelper.generateAccessToken).mockReturnValue('access');
+    vi.mocked(TokenHelper.generateRefreshToken).mockReturnValue('refresh');
+    vi.mocked(TokenHelper.verifyRefreshToken).mockReturnValue({ userId: 1 } as never);
 
     const module = await Test.createTestingModule({
       providers: [
@@ -53,7 +54,7 @@ describe('AuthentificationService', () => {
 
   it('login : retourne les tokens et stocke l’empreinte', async () => {
     prisma.user.findUnique.mockResolvedValue(user);
-    jest.mocked(HashHelper.comparePassword).mockResolvedValue(true);
+    vi.mocked(HashHelper.comparePassword).mockResolvedValue(true);
 
     await expect(service.login(dto)).resolves.toMatchObject({
       accessToken: 'access',
@@ -72,7 +73,7 @@ describe('AuthentificationService', () => {
 
   it('login : refuse un mauvais mot de passe', async () => {
     prisma.user.findUnique.mockResolvedValue(user);
-    jest.mocked(HashHelper.comparePassword).mockResolvedValue(false);
+    vi.mocked(HashHelper.comparePassword).mockResolvedValue(false);
     await expect(service.login(dto)).rejects.toThrow(UnauthorizedException);
     expect(prisma.user.update).not.toHaveBeenCalled();
   });
@@ -93,7 +94,7 @@ describe('AuthentificationService', () => {
   });
 
   it('refresh : refuse un token invalide ou expiré', async () => {
-    jest.mocked(TokenHelper.verifyRefreshToken).mockImplementation(() => {
+    vi.mocked(TokenHelper.verifyRefreshToken).mockImplementation(() => {
       throw new Error('jwt expired');
     });
     await expect(service.handleRefreshToken('x')).rejects.toThrow(

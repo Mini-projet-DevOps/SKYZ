@@ -5,6 +5,7 @@ import jwtConfig from './config/jwt.config.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { AppController } from './app.controller.js';
 import { AuthentificationModule } from './Authentification/authentification.module.js';
+import { EvaluationsModule } from './evaluations/evaluations.module.js';
 
 @Module({
   imports: [
@@ -14,6 +15,7 @@ import { AuthentificationModule } from './Authentification/authentification.modu
     }),
     PrismaModule,
     AuthentificationModule,
+    EvaluationsModule,
   ],
   controllers: [AppController],
 })
