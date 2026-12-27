@@ -1,11 +1,11 @@
 import { UnauthorizedException } from '@nestjs/common';
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 import { AuthentificationController } from './authentification.controller.js';
 
-jest.mock('./authentification.service', () => ({
+vi.mock('./authentification.service', () => ({
   AuthentificationService: class {},
 }));
-jest.mock('../../common/utils/Auth.helper', () => ({ AuthHelper: class {} }));
+vi.mock('../../common/utils/Auth.helper', () => ({ AuthHelper: class {} }));
 
 const session = {
   user: { prenom: 'Amine', nom: 'Test', role: 'ELEVE' },
@@ -15,27 +15,27 @@ const session = {
 
 describe('AuthentificationController', () => {
   const service = {
-    login: jest
+    login: vi
       .fn<() => Promise<typeof session>>()
       .mockResolvedValue(session),
-    handleRefreshToken: jest
+    handleRefreshToken: vi
       .fn<(token: string) => Promise<typeof session>>()
       .mockResolvedValue(session),
-    removeRefreshToken: jest.fn(),
+    removeRefreshToken: vi.fn(),
   };
   const helper = {
-    sendToken: jest.fn(),
-    getCookieOptions: jest.fn().mockReturnValue({ httpOnly: true }),
+    sendToken: vi.fn(),
+    getCookieOptions: vi.fn().mockReturnValue({ httpOnly: true }),
   };
   const controller = new AuthentificationController(
     service as never,
     helper as never,
   );
-  const res = { clearCookie: jest.fn() } as never;
+  const res = { clearCookie: vi.fn() } as never;
   const req = { cookies: { refreshToken: 'old' } } as never;
   const empty = { cookies: {} } as never;
 
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => vi.clearAllMocks());
 
   it('login : envoie les tokens', async () => {
     await controller.login({ email: 'a@test.com', password: 'x' }, res);

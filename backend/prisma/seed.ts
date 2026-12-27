@@ -1,9 +1,11 @@
 
-import "dotenv/config";
-import { PrismaClient } from "../src/generated/prisma/client.js";
+import 'dotenv/config';
+import { PrismaPg } from '@prisma/adapter-pg';
+import { PrismaClient } from '../src/generated/prisma/client.js';
 import bcrypt from "bcrypt";
 
-const prisma = new PrismaClient();
+const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
+const prisma = new PrismaClient({ adapter });
 
 async function main() {
   console.log("🌱 Starting database seed...");
@@ -142,6 +144,22 @@ async function main() {
       coefficient: 2,
     },
   });
+
+  // 10. Création d'un trimestre actif (indispensable pour tester la planification des examens)
+  const existingTrimestre = await prisma.trimestre.findFirst({
+    where: { nom: "Trimestre 1 - 2026/2027" },
+  });
+
+  if (!existingTrimestre) {
+    await prisma.trimestre.create({
+      data: {
+        nom: "Trimestre 1 - 2026/2027",
+        dateDebut: new Date("2026-09-01T00:00:00.000Z"),
+        dateFin: new Date("2026-12-31T23:59:59.000Z"),
+        maxEvaluationsParJour: 2,
+      },
+    });
+  }
 
   console.log("✅ Seed completed successfully!");
   console.log({
