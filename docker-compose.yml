@@ -17,23 +17,28 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
-
   # ⚙️ Backend NestJS
   backend:
     build:
       context: ./backend
+      dockerfile: Dockerfile.dev
     container_name: skyz_backend_container
-    restart: always
+    restart: unless-stopped
     depends_on:
       postgres_db:
         condition: service_healthy
     environment:
       PORT: ${BACKEND_PORT}
-      # Dans Docker, l'hôte est le nom du service (postgres_db), pas localhost
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres_db:5432/${POSTGRES_DB}?schema=public
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-15m}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET}
+      JWT_REFRESH_EXPIRES_IN: ${JWT_REFRESH_EXPIRES_IN:-7d}
     ports:
       - "${BACKEND_PORT}:${BACKEND_PORT}"
-
+    volumes:
+      - ./backend:/app
+      - /app/node_modules  
   # 🎨 Frontend React (servi par Nginx)
   frontend:
     build:
