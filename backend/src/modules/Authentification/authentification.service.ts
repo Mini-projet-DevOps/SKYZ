@@ -1,11 +1,12 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createHash } from 'node:crypto';
-import { PrismaService } from '../prisma/prisma.service.js';
-import { HashHelper } from '../common/utils/hash.helper.js';
-import { TokenHelper } from '../common/utils/token.helper.js';
-import type { User } from '../../src/generated/prisma/client.js';
+import { PrismaService } from '../../prisma/prisma.service.js';
+import { HashHelper } from '../../common/utils/hash.helper.js';
+import { TokenHelper } from '../../common/utils/token.helper.js';
+import type { User } from '../../generated/prisma/client.js';
 import { LoginDto } from './dto/login.dto.js';
+
 
 // SHA-256 et non bcrypt : bcrypt ignore tout après 72 octets,
 // or deux JWT du même utilisateur commencent de la même façon.

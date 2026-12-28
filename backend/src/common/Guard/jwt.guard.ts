@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Request } from 'express';
-import { TokenHelper } from '../../src/common/utils/token.helper.js';
+import { TokenHelper } from '../utils/token.helper.js';
 
 @Injectable()
 export class JwtGuard implements CanActivate {
@@ -26,7 +26,6 @@ export class JwtGuard implements CanActivate {
     try {
       // Vérifie le token et récupère le payload typé
       const payload = TokenHelper.verifyAccessToken(token, this.configService);
-
       // Injection dans la requête
       request.user = payload;
 
