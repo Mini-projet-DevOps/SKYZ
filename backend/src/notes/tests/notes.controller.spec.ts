@@ -18,7 +18,7 @@ describe('NotesController', () => {
   };
 
   const req = {
-    user: { id: 1, role: 'ENSEIGNANT' },
+    user: { userId: 1, role: 'ENSEIGNANT' },
   };
 
   beforeEach(async () => {
@@ -44,7 +44,7 @@ describe('NotesController', () => {
   // creerNote()
   it('should create a note for the authenticated teacher', async () => {
     const dto = {} as Parameters<NotesController['creerNote']>[1];
-    const resultat = { id: 1, valeur: 15 };
+    const resultat = { userId: 1, valeur: 15 };
 
     notesServiceMock.creerNote.mockResolvedValue(resultat);
 

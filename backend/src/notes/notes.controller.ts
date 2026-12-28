@@ -14,12 +14,10 @@ import { NotesService } from './notes.service.js';
 import { CreateNoteDto } from './dto/create-note.dto.js';
 import { UpdateNoteDto } from './dto/update-note.dto.js';
 import { EnregistrerNotesDto } from './dto/enregistrer-notes.dto.js';
+import { JwtPayload } from '../common/utils/token.helper.js';
 
 interface RequestAvecUtilisateur extends Request {
-  user: {
-    id: number;
-    role: string;
-  };
+  user: JwtPayload;
 }
 
 @Controller('notes')
@@ -29,7 +27,7 @@ export class NotesController {
   // POST /notes : créer une note
   @Post()
   creerNote(@Req() req: RequestAvecUtilisateur, @Body() dto: CreateNoteDto) {
-    return this.notesService.creerNote(req.user.id, dto);
+    return this.notesService.creerNote(req.user.userId, dto);
   }
 
   // PATCH /notes/:id : modifier une note
@@ -39,13 +37,13 @@ export class NotesController {
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdateNoteDto,
   ) {
-    return this.notesService.modifierNote(req.user.id, id, dto);
+    return this.notesService.modifierNote(req.user.userId, id, dto);
   }
 
   // GET /notes/classes-matieres
   @Get('classes-matieres')
   getClassesEtMatieres(@Req() req: RequestAvecUtilisateur) {
-    return this.notesService.getClassesEtMatieresByEnseignant(req.user.id);
+    return this.notesService.getClassesEtMatieresByEnseignant(req.user.userId);
   }
 
   // GET /notes/evaluations/:evaluationId/notes
@@ -55,7 +53,10 @@ export class NotesController {
     @Req() req: RequestAvecUtilisateur,
     @Param('evaluationId', ParseIntPipe) evaluationId: number,
   ) {
-    return this.notesService.getNotesByEvaluation(evaluationId, req.user.id);
+    return this.notesService.getNotesByEvaluation(
+      evaluationId,
+      req.user.userId,
+    );
   }
 
   // GET /notes/evaluations/:enseignementId/:trimestreId
@@ -66,7 +67,7 @@ export class NotesController {
     @Param('trimestreId', ParseIntPipe) trimestreId: number,
   ) {
     return this.notesService.getEvaluationByClasseEtMatiere(
-      req.user.id,
+      req.user.userId,
       enseignementId,
       trimestreId,
     );
@@ -78,7 +79,7 @@ export class NotesController {
     @Req() req: RequestAvecUtilisateur,
     @Param('classeId', ParseIntPipe) classeId: number,
   ) {
-    return this.notesService.getElevesByClasse(classeId, req.user.id);
+    return this.notesService.getElevesByClasse(classeId, req.user.userId);
   }
 
   // POST /notes/enregistrer
@@ -87,6 +88,6 @@ export class NotesController {
     @Req() req: RequestAvecUtilisateur,
     @Body() dto: EnregistrerNotesDto,
   ) {
-    return this.notesService.enregistrerNotes(req.user.id, dto);
+    return this.notesService.enregistrerNotes(req.user.userId, dto);
   }
 }
