@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Layout } from './components/Layout';
 import { Card } from './components/ui/Card';
+import { DirectionPage } from './pages/direction/DirectionPage';
 
 function PlaceholderPage({ title, moduleOwner }: { title: string; moduleOwner: string }) {
   return (
@@ -19,9 +20,9 @@ export function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Navigate to="/login" replace />} />
-        <Route path="/login" element={<PlaceholderPage title="Connexion" moduleOwner="Samy (Auth)" />} />
+        <Route path="/login" element={<PlaceholderPage title="Connexion" moduleOwner="Khelaf (Auth)" />} />
         <Route path="/admin" element={<PlaceholderPage title="Administration & Structure" moduleOwner="Khelaf (Admin)" />} />
-        <Route path="/direction" element={<PlaceholderPage title="Planification des Examens" moduleOwner="Samy (Direction)" />} />
+        <Route path="/direction" element={<DirectionPage />} />
         <Route path="/enseignant" element={<PlaceholderPage title="Saisie des Notes & Moyennes" moduleOwner="Youba (Enseignant)" />} />
         <Route path="/famille" element={<PlaceholderPage title="Notes & Bulletins PDF" moduleOwner="Zakari (Parent / Élève)" />} />
       </Routes>
