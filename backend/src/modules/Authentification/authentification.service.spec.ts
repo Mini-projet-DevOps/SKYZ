@@ -2,18 +2,18 @@ import { UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { HashHelper } from '../common/utils/hash.helper.js';
-import { TokenHelper } from '../common/utils/token.helper.js';
-import { PrismaService } from '../prisma/prisma.service.js';
+import { HashHelper } from '../../common/utils/hash.helper.js';
+import { TokenHelper } from '../../common/utils/token.helper.js';
+import { PrismaService } from '../../prisma/prisma.service.js';
 import { AuthentificationService, hashToken } from './authentification.service.js';
 
-vi.mock('../prisma/prisma.service.js', () => ({
+vi.mock('../../prisma/prisma.service.js', () => ({
   PrismaService: class {},
 }));
-vi.mock('../common/utils/hash.helper.js', () => ({
+vi.mock('../../common/utils/hash.helper.js', () => ({
   HashHelper: { comparePassword: vi.fn() },
 }));
-vi.mock('../common/utils/token.helper.js', () => ({
+vi.mock('../../common/utils/token.helper.js', () => ({
   TokenHelper: {
     verifyRefreshToken: vi.fn(),
     generateAccessToken: vi.fn(),

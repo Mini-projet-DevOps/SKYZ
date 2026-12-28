@@ -8,7 +8,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
-import { AuthHelper } from '../common/utils/Auth.helper.js';
+import { AuthHelper } from '../../common/utils/Auth.helper.js';
 import { AuthentificationService } from './authentification.service.js';
 import { LoginDto } from './dto/login.dto.js';
 

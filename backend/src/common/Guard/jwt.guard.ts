@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Request } from 'express';
-import { TokenHelper } from '../../src/common/utils/token.helper.js';
+import { TokenHelper } from '../utils/token.helper.js';
 
 @Injectable()
 export class JwtGuard implements CanActivate {
