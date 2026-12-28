@@ -4,17 +4,24 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 
-/** Retourne l'id de l'utilisateur connecté (payload posé par JwtGuard). */
 export const CurrentUserId = createParamDecorator(
   (_: unknown, context: ExecutionContext): number => {
     const { user } = context
       .switchToHttp()
-      .getRequest<{ user?: { sub?: number | string; id?: number } }>();
+      .getRequest<{
+        user?: {
+          userId?: number | string;
+          sub?: number | string;
+          id?: number | string;
+        };
+      }>();
 
-    const id = Number(user?.sub ?? user?.id);
-    if (!Number.isInteger(id)) {
+    const id = Number(user?.userId ?? user?.sub ?? user?.id);
+
+    if (!Number.isInteger(id) || id <= 0) {
       throw new UnauthorizedException('Utilisateur non authentifié');
     }
+
     return id;
   },
 );

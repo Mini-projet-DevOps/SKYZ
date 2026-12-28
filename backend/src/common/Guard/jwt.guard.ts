@@ -26,7 +26,6 @@ export class JwtGuard implements CanActivate {
     try {
       // Vérifie le token et récupère le payload typé
       const payload = TokenHelper.verifyAccessToken(token, this.configService);
-
       // Injection dans la requête
       request.user = payload;
 
