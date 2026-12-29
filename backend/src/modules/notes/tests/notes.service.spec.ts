@@ -8,7 +8,7 @@ import {
 } from '@nestjs/common';
 
 import { NotesService } from '../notes.service.js';
-import { PrismaService } from '../../prisma/prisma.service.js';
+import { PrismaService } from '../../../prisma/prisma.service.js';
 
 describe('NotesService', () => {
   let service: NotesService;

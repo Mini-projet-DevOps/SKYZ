@@ -14,7 +14,7 @@ import { NotesService } from './notes.service.js';
 import { CreateNoteDto } from './dto/create-note.dto.js';
 import { UpdateNoteDto } from './dto/update-note.dto.js';
 import { EnregistrerNotesDto } from './dto/enregistrer-notes.dto.js';
-import { JwtPayload } from '../common/utils/token.helper.js';
+import { JwtPayload } from '../../common/utils/token.helper.js';
 
 interface RequestAvecUtilisateur extends Request {
   user: JwtPayload;
