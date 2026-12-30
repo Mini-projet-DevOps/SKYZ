@@ -11,6 +11,7 @@ import { MatieresModule } from './modules/matieres/matieres.module.js';
 import { TrimestresModule } from './modules/trimestres/trimestres.module.js';
 import { EnseignementsModule } from './modules/enseignements/enseignements.module.js';
 import {  ClassesModule } from './modules/classes/classes.module.js';
+import {  StatsModule } from './modules/stats/stats.module.js';
 
 @Module({
   imports: [
@@ -27,6 +28,7 @@ import {  ClassesModule } from './modules/classes/classes.module.js';
     TrimestresModule,
     EnseignementsModule,
     ClassesModule,
+    StatsModule,
   ],
   controllers: [AppController],
 })
