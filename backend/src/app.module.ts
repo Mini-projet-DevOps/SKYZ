@@ -7,6 +7,7 @@ import { NotesModule } from './modules/notes/notes.module.js';
 import { AuthentificationModule } from './modules/Authentification/authentification.module.js';
 import { EvaluationsModule } from './modules/evaluations/evaluations.module.js';
 import { UsersModule } from './modules/users/users.module.js';
+import { BulletinsModule } from './bulletins/bulletins.module.js';
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { UsersModule } from './modules/users/users.module.js';
     EvaluationsModule,
     NotesModule,
     UsersModule,
+    BulletinsModule,
   ],
   controllers: [AppController],
 })

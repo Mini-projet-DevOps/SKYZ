@@ -51,7 +51,7 @@ export function genererBulletinPdf(data: BulletinData, fontsDir: string = dossie
       // En-tête
       doc.font('gras').fontSize(20).fillColor(COULEUR_PRINCIPALE).text('SKYZ', MARGE, MARGE);
       doc.font('gras').fontSize(14).fillColor(COULEUR_TEXTE)
-        .text(`Bulletin ${data.trimestre.toLowerCase()} - ${data.anneeScolaire}`, MARGE, MARGE + 28);
+        .text(`Bulletin ${data.trimestre.toLowerCase()}${data.anneeScolaire ? ` - ${data.anneeScolaire}` : ''}`, MARGE, MARGE + 28);
       doc.font('normal').fontSize(10).fillColor(COULEUR_GRIS)
         .text(`${data.eleveNom} (${data.classe})`, MARGE, MARGE + 50);
 

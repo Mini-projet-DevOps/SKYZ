@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Layout } from './components/Layout';
 import { Card } from './components/ui/Card';
 import { DirectionPage } from './pages/direction/DirectionPage';
+import { FamillePage } from './pages/famille/FamillePage';
 
 function PlaceholderPage({ title, moduleOwner }: { title: string; moduleOwner: string }) {
   return (
@@ -24,7 +25,7 @@ export function App() {
         <Route path="/admin" element={<PlaceholderPage title="Administration & Structure" moduleOwner="Khelaf (Admin)" />} />
         <Route path="/direction" element={<DirectionPage />} />
         <Route path="/enseignant" element={<PlaceholderPage title="Saisie des Notes & Moyennes" moduleOwner="Youba (Enseignant)" />} />
-        <Route path="/famille" element={<PlaceholderPage title="Notes & Bulletins PDF" moduleOwner="Zakari (Parent / Élève)" />} />
+        <Route path="/famille" element={<FamillePage />} />
       </Routes>
     </BrowserRouter>
   );
