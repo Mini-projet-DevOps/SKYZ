@@ -7,8 +7,9 @@ import { NotesModule } from './modules/notes/notes.module.js';
 import { AuthentificationModule } from './modules/Authentification/authentification.module.js';
 import { EvaluationsModule } from './modules/evaluations/evaluations.module.js';
 import { UsersModule } from './modules/users/users.module.js';
-import  {MatieresModule}  from './modules/matieres/matieres.module.js';
-import  {TrimestresModule}  from './modules/trimestres/trimestres.module.js';
+import { MatieresModule } from './modules/matieres/matieres.module.js';
+import { TrimestresModule } from './modules/trimestres/trimestres.module.js';
+import { EnseignementsModule } from './modules/enseignements/enseignements.module.js';
 
 @Module({
   imports: [
@@ -23,7 +24,8 @@ import  {TrimestresModule}  from './modules/trimestres/trimestres.module.js';
     UsersModule,
     MatieresModule,
     TrimestresModule,
+    EnseignementsModule,
   ],
   controllers: [AppController],
 })
-export class AppModule {}
+export class AppModule { }
