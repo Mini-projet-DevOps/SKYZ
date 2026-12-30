@@ -8,6 +8,7 @@ import { AuthentificationModule } from './modules/Authentification/authentificat
 import { EvaluationsModule } from './modules/evaluations/evaluations.module.js';
 import { UsersModule } from './modules/users/users.module.js';
 import  {MatieresModule}  from './modules/matieres/matieres.module.js';
+import  {TrimestresModule}  from './modules/trimestres/trimestres.module.js';
 
 @Module({
   imports: [
@@ -21,6 +22,7 @@ import  {MatieresModule}  from './modules/matieres/matieres.module.js';
     NotesModule,
     UsersModule,
     MatieresModule,
+    TrimestresModule,
   ],
   controllers: [AppController],
 })
