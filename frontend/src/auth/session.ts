@@ -24,11 +24,26 @@ const CHANGE = 'skyz:session';
 
 export const getToken = () => localStorage.getItem('skyz_token');
 
-export function saveSession({ accessToken, username, role }: SessionResponse) {
-  if (!accessToken || !HOME[role]) throw new Error('Réponse de connexion inattendue');
-  localStorage.setItem('skyz_token', accessToken);
+export function saveSession(response: SessionResponse) {
+  const body = response?.data ?? response ?? {};
+  const token: string | undefined = body.accessToken ?? body.access_token ?? body.token;
+  const fields = Object.keys(body).join(', ') || 'aucun';
+
+  if (!token) throw new Error(`Token absent. Champs reçus : ${fields}`);
+
+  let payload: { role?: UserRole; email?: string } = {};
+  try {
+    payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+  } catch {
+    // token illisible : on se fie à la réponse
+  }
+
+  const role: UserRole | undefined = body.role ?? body.user?.role ?? payload.role;
+  if (!role || !HOME[role]) throw new Error(`Rôle introuvable. Champs reçus : ${fields}`);
+
+  localStorage.setItem('skyz_token', token);
   localStorage.setItem('skyz_role', role);
-  localStorage.setItem('skyz_user_name', username);
+  localStorage.setItem('skyz_user_name', body.username ?? payload.email ?? '');
   window.dispatchEvent(new Event(CHANGE));
 }
 
