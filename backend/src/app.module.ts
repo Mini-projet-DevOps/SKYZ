@@ -10,6 +10,7 @@ import { UsersModule } from './modules/users/users.module.js';
 import { MatieresModule } from './modules/matieres/matieres.module.js';
 import { TrimestresModule } from './modules/trimestres/trimestres.module.js';
 import { EnseignementsModule } from './modules/enseignements/enseignements.module.js';
+import {  ClassesModule } from './modules/classes/classes.module.js';
 
 @Module({
   imports: [
@@ -25,6 +26,7 @@ import { EnseignementsModule } from './modules/enseignements/enseignements.modul
     MatieresModule,
     TrimestresModule,
     EnseignementsModule,
+    ClassesModule,
   ],
   controllers: [AppController],
 })
