@@ -1,4 +1,5 @@
 import { statsApi } from '../../api/stats.api';
+import { InscriptionsCard } from './InscriptionsCard';
 import { Layout } from '../../components/Layout';
 import { Alert } from '../../components/ui/Alert';
 import { Button } from '../../components/ui/Button';
@@ -53,6 +54,8 @@ export function StatsPage() {
               </Card>
             ))}
           </div>
+
+          <InscriptionsCard />
 
           <Card title="À vérifier">
             <ul className="grid gap-3 sm:grid-cols-2">

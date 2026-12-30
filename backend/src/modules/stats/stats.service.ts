@@ -96,4 +96,36 @@ export class StatsService {
       trimestreActif,
     };
   }
+
+  /** Comptes créés sur la période, comparés à la période précédente de même durée (UTC). */
+  async getInscriptions(jours: number) {
+    const now = new Date();
+    const year = jours === 365;
+    const size = year ? 12 : jours === 1 ? 24 : jours;
+    const step = jours === 1 ? 3_600_000 : 86_400_000;
+    const starts = Array.from({ length: size }, (_, i) =>
+      year
+        ? new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 11 + i, 1))
+        : new Date(now.getTime() - (size - i) * step),
+    );
+    const start = starts[0];
+    const before = new Date(start.getTime() - (now.getTime() - start.getTime()));
+
+    const [users, precedent] = await Promise.all([
+      this.prisma.user.findMany({ where: { createdAt: { gte: start, lte: now } }, select: { createdAt: true } }),
+      this.prisma.user.count({ where: { createdAt: { gte: before, lt: start } } }),
+    ]);
+
+    const serie = starts.map((from, i) => {
+      const to = starts[i + 1];
+      const iso = from.toISOString();
+      return {
+        label: year ? iso.slice(0, 7) : jours === 1 ? `${iso.slice(11, 16)} UTC` : iso.slice(0, 10),
+        value: users.filter((u) => u.createdAt >= from && (!to || u.createdAt < to)).length,
+      };
+    });
+    const total = users.length;
+    const evolution = precedent ? Math.round(((total - precedent) / precedent) * 100) : null;
+    return { total, precedent, evolution, serie };
+  }
 }

@@ -5,6 +5,11 @@ export interface SessionResponse {
   accessToken: string;
   username: string;
   role: UserRole;
+  data?: {
+    accessToken: string;
+    username: string;
+    role: UserRole;
+  };
 }
 
 export interface SessionUser {
