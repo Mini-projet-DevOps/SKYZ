@@ -78,6 +78,13 @@ export class UsersController {
     return this.usersService.changePassword(userId, dto);
   }
 
+  /** Un parent ne voit que ses propres enfants (id tiré du token). */
+  @Get('me/enfants')
+  @Roles(Role.PARENT)
+  findMyChildren(@CurrentUserId() userId: number) {
+    return this.usersService.findChildren(userId);
+  }
+
   // ==========================================
   // ROUTES ADMIN UNIQUEMENT
   // ==========================================
@@ -166,15 +173,14 @@ export class UsersController {
   // ==========================================
 
   @Get(':id/enfants')
-  @Roles(Role.ADMIN, Role.PARENT)
+  @Roles(Role.ADMIN)
   findChildren(@Param('id', ParseIntPipe) id: number) {
     return this.usersService.findChildren(id);
   }
 
   @Post(':id/enfants')
-  @Roles(Role.ADMIN, Role.PARENT)
+  @Roles(Role.ADMIN)
   linkChild(
-    @CurrentUserId() actorId: number,
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: LinkChildDto,
   ) {
@@ -182,10 +188,9 @@ export class UsersController {
   }
 
   @Delete(':id/enfants/:enfantId')
-  @Roles(Role.ADMIN, Role.PARENT)
+  @Roles(Role.ADMIN)
   @HttpCode(HttpStatus.NO_CONTENT)
   unlinkChild(
-    @CurrentUserId() actorId: number,
     @Param('id', ParseIntPipe) id: number,
     @Param('enfantId', ParseIntPipe) enfantId: number,
   ) {
