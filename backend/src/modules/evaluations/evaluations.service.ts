@@ -1,3 +1,4 @@
+import { calculerRangs } from '../../bulletins/rang.js';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { CreateEvaluationDto } from './dto/create-evaluation.dto.js';
@@ -103,4 +104,118 @@ export class EvaluationsService {
   async remove(id: number) {
     return this.prisma.evaluation.delete({ where: { id } });
   }
+
+  async previewBulletinsClasse(classeId: number, trimestreId: number) {
+    const eleves = await this.prisma.user.findMany({
+      where: { role: 'ELEVE', classeId },
+      include: {
+        notes: {
+          where: {
+            evaluation: { trimestreId },
+            estAbsent: false,
+            valeur: { not: null },
+          },
+          include: {
+            evaluation: { include: { enseignement: true } },
+          },
+        },
+        bulletins: { where: { trimestreId } },
+      },
+      orderBy: [{ nom: 'asc' }, { prenom: 'asc' }],
+    });
+
+    const moyennesBrutes = eleves.map((el) => {
+      let sommePonderee = 0;
+      let sommeCoefs = 0;
+      for (const n of el.notes) {
+        if (n.valeur !== null) {
+          const coef = n.evaluation.coefficient * n.evaluation.enseignement.coefficient;
+          sommePonderee += n.valeur * coef;
+          sommeCoefs += coef;
+        }
+      }
+      const moyenne = sommeCoefs > 0 ? Math.round((sommePonderee / sommeCoefs) * 100) / 100 : null;
+      return {
+        eleveId: el.id,
+        nom: el.nom,
+        prenom: el.prenom,
+        moyenne,
+        bulletinExistant: el.bulletins[0] ?? null,
+      };
+    });
+
+    const avecRangs = calculerRangs(
+      moyennesBrutes.map((m) => ({ eleveId: m.eleveId, moyenne: m.moyenne })),
+    );
+
+    return moyennesBrutes.map((m) => {
+      const r = avecRangs.find((x) => x.eleveId === m.eleveId);
+      const decisionAuto =
+        m.moyenne === null
+          ? 'En attente'
+          : m.moyenne >= 16
+            ? 'Félicitations'
+            : m.moyenne >= 14
+              ? "Tableau d'honneur"
+              : m.moyenne >= 12
+                ? 'Encouragements'
+                : m.moyenne >= 10
+                  ? 'Admis'
+                  : 'Avertissement';
+
+      return {
+        eleveId: m.eleveId,
+        nom: m.nom,
+        prenom: m.prenom,
+        moyenneGenerale: m.moyenne,
+        rang: r?.rang ?? null,
+        effectif: r?.effectif ?? eleves.length,
+        decision: m.bulletinExistant?.decision ?? decisionAuto,
+        appreciationGen: m.bulletinExistant?.appreciationGen ?? '',
+        estCloture: Boolean(m.bulletinExistant),
+      };
+    });
+  }
+
+  async cloturerBulletinsClasse(
+    classeId: number,
+    trimestreId: number,
+    items: { eleveId: number; decision: string; appreciationGen?: string }[],
+  ) {
+    const preview = await this.previewBulletinsClasse(classeId, trimestreId);
+    const results = [];
+
+    for (const row of preview) {
+      if (row.moyenneGenerale === null) continue;
+      const custom = items.find((i) => i.eleveId === row.eleveId);
+      const decision = custom?.decision ?? row.decision;
+      const appreciationGen = custom?.appreciationGen?.trim() || null;
+
+      const bulletin = await this.prisma.bulletin.upsert({
+        where: {
+          eleveId_trimestreId: { eleveId: row.eleveId, trimestreId },
+        },
+        update: {
+          moyenneGenerale: row.moyenneGenerale,
+          rang: row.rang,
+          decision,
+          appreciationGen,
+          dateGeneration: new Date(),
+        },
+        create: {
+          eleveId: row.eleveId,
+          classeId,
+          trimestreId,
+          moyenneGenerale: row.moyenneGenerale,
+          rang: row.rang,
+          decision,
+          appreciationGen,
+        },
+      });
+      results.push(bulletin);
+    }
+
+    return { count: results.length, bulletins: results };
+  }
+
 }
