@@ -32,15 +32,27 @@ describe('TrimestresController', () => {
   });
 
   const rolesOf = (method: keyof TrimestresController) =>
-    new Reflector().get<Role[]>(ROLES_KEY, TrimestresController.prototype[method]);
+    new Reflector().get<Role[]>(
+      ROLES_KEY,
+      TrimestresController.prototype[method],
+    );
 
   it.each(['create', 'update', 'remove'] as const)(
     '%s : réservé à ADMIN',
     (method) => expect(rolesOf(method)).toEqual([Role.ADMIN]),
   );
 
-  it.each(['findAll', 'findOne'] as const)(
-    '%s : ADMIN et DIRECTION',
-    (method) => expect(rolesOf(method)).toEqual([Role.ADMIN, Role.DIRECTION]),
+  it.each(['findAll'] as const)(
+    '%s : ADMIN et DIRECTION et ENSEIGNANT',
+    (method) =>
+      expect(rolesOf(method)).toEqual([
+        Role.ADMIN,
+        Role.DIRECTION,
+        Role.ENSEIGNANT,
+      ]),
   );
+
+  it('findOne : ADMIN et DIRECTION', () => {
+    expect(rolesOf('findOne')).toEqual([Role.ADMIN, Role.DIRECTION]);
+  });
 });

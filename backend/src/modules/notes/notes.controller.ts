@@ -4,41 +4,28 @@ import {
   Get,
   Param,
   ParseIntPipe,
-  Patch,
   Post,
   Req,
+  UseGuards,
 } from '@nestjs/common';
 import { Request } from 'express';
 
 import { NotesService } from './notes.service.js';
-import { CreateNoteDto } from './dto/create-note.dto.js';
-import { UpdateNoteDto } from './dto/update-note.dto.js';
 import { EnregistrerNotesDto } from './dto/enregistrer-notes.dto.js';
 import { JwtPayload } from '../../common/utils/token.helper.js';
+import { JwtGuard } from '../../common/Guard/jwt.guard.js';
+import { RolesGuard } from '../../common/Guard/roles.guard.js';
+import { Roles } from '../../common/Decorator/roles.decorator.js';
 
 interface RequestAvecUtilisateur extends Request {
   user: JwtPayload;
 }
 
+@UseGuards(JwtGuard, RolesGuard)
+@Roles('ENSEIGNANT')
 @Controller('notes')
 export class NotesController {
   constructor(private readonly notesService: NotesService) {}
-
-  // POST /notes : créer une note
-  @Post()
-  creerNote(@Req() req: RequestAvecUtilisateur, @Body() dto: CreateNoteDto) {
-    return this.notesService.creerNote(req.user.userId, dto);
-  }
-
-  // PATCH /notes/:id : modifier une note
-  @Patch(':id')
-  modifierNote(
-    @Req() req: RequestAvecUtilisateur,
-    @Param('id', ParseIntPipe) id: number,
-    @Body() dto: UpdateNoteDto,
-  ) {
-    return this.notesService.modifierNote(req.user.userId, id, dto);
-  }
 
   // GET /notes/classes-matieres
   @Get('classes-matieres')

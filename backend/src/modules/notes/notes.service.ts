@@ -34,128 +34,128 @@ export class NotesService {
   }
 
   // Enregistrer une nouvelle note
-  async creerNote(enseignantId: number, dto: CreateNoteDto) {
-    const estAbsent = dto.estAbsent ?? false;
-    const valeur = estAbsent ? null : (dto.valeur ?? null);
+  // async creerNote(enseignantId: number, dto: CreateNoteDto) {
+  //   const estAbsent = dto.estAbsent ?? false;
+  //   const valeur = estAbsent ? null : (dto.valeur ?? null);
 
-    this.validerNote(valeur, estAbsent);
+  //   this.validerNote(valeur, estAbsent);
 
-    const evaluation = await this.prisma.evaluation.findUnique({
-      where: {
-        id: dto.evaluationId,
-      },
-      include: {
-        enseignement: {
-          select: {
-            classeId: true,
-            enseignantId: true,
-          },
-        },
-      },
-    });
+  //   const evaluation = await this.prisma.evaluation.findUnique({
+  //     where: {
+  //       id: dto.evaluationId,
+  //     },
+  //     include: {
+  //       enseignement: {
+  //         select: {
+  //           classeId: true,
+  //           enseignantId: true,
+  //         },
+  //       },
+  //     },
+  //   });
 
-    if (!evaluation) {
-      throw new NotFoundException('Évaluation introuvable.');
-    }
+  //   if (!evaluation) {
+  //     throw new NotFoundException('Évaluation introuvable.');
+  //   }
 
-    if (evaluation.enseignement.enseignantId !== enseignantId) {
-      throw new ForbiddenException(
-        "Vous n'êtes pas autorisé à modifier cette évaluation.",
-      );
-    }
+  //   if (evaluation.enseignement.enseignantId !== enseignantId) {
+  //     throw new ForbiddenException(
+  //       "Vous n'êtes pas autorisé à modifier cette évaluation.",
+  //     );
+  //   }
 
-    const eleve = await this.prisma.user.findUnique({
-      where: { id: dto.eleveId },
-    });
+  //   const eleve = await this.prisma.user.findUnique({
+  //     where: { id: dto.eleveId },
+  //   });
 
-    if (!eleve || eleve.role !== 'ELEVE') {
-      throw new NotFoundException('Élève introuvable.');
-    }
+  //   if (!eleve || eleve.role !== 'ELEVE') {
+  //     throw new NotFoundException('Élève introuvable.');
+  //   }
 
-    if (eleve.classeId !== evaluation.enseignement.classeId) {
-      throw new BadRequestException(
-        "L'élève n'appartient pas à la classe de cette évaluation.",
-      );
-    }
+  //   if (eleve.classeId !== evaluation.enseignement.classeId) {
+  //     throw new BadRequestException(
+  //       "L'élève n'appartient pas à la classe de cette évaluation.",
+  //     );
+  //   }
 
-    const noteExistante = await this.prisma.note.findUnique({
-      where: {
-        evaluationId_eleveId: {
-          evaluationId: dto.evaluationId,
-          eleveId: dto.eleveId,
-        },
-      },
-    });
+  //   const noteExistante = await this.prisma.note.findUnique({
+  //     where: {
+  //       evaluationId_eleveId: {
+  //         evaluationId: dto.evaluationId,
+  //         eleveId: dto.eleveId,
+  //       },
+  //     },
+  //   });
 
-    if (noteExistante) {
-      throw new ConflictException(
-        'Une note existe déjà pour cet élève et cette évaluation.',
-      );
-    }
+  //   if (noteExistante) {
+  //     throw new ConflictException(
+  //       'Une note existe déjà pour cet élève et cette évaluation.',
+  //     );
+  //   }
 
-    return this.prisma.note.create({
-      data: {
-        valeur,
-        estAbsent,
-        appreciation: dto.appreciation,
-        evaluationId: dto.evaluationId,
-        eleveId: dto.eleveId,
-      },
-    });
-  }
+  //   return this.prisma.note.create({
+  //     data: {
+  //       valeur,
+  //       estAbsent,
+  //       appreciation: dto.appreciation,
+  //       evaluationId: dto.evaluationId,
+  //       eleveId: dto.eleveId,
+  //     },
+  //   });
+  // }
 
   // Modifier une note existante
-  async modifierNote(enseignantId: number, noteId: number, dto: UpdateNoteDto) {
-    const noteExistante = await this.prisma.note.findUnique({
-      where: {
-        id: noteId,
-      },
-      include: {
-        evaluation: {
-          include: {
-            enseignement: {
-              select: {
-                enseignantId: true,
-              },
-            },
-          },
-        },
-      },
-    });
+  // async modifierNote(enseignantId: number, noteId: number, dto: UpdateNoteDto) {
+  //   const noteExistante = await this.prisma.note.findUnique({
+  //     where: {
+  //       id: noteId,
+  //     },
+  //     include: {
+  //       evaluation: {
+  //         include: {
+  //           enseignement: {
+  //             select: {
+  //               enseignantId: true,
+  //             },
+  //           },
+  //         },
+  //       },
+  //     },
+  //   });
 
-    if (!noteExistante) {
-      throw new NotFoundException('Note introuvable.');
-    }
+  //   if (!noteExistante) {
+  //     throw new NotFoundException('Note introuvable.');
+  //   }
 
-    if (noteExistante.evaluation.enseignement.enseignantId !== enseignantId) {
-      throw new ForbiddenException(
-        "Vous n'êtes pas autorisé à modifier cette note.",
-      );
-    }
+  //   if (noteExistante.evaluation.enseignement.enseignantId !== enseignantId) {
+  //     throw new ForbiddenException(
+  //       "Vous n'êtes pas autorisé à modifier cette note.",
+  //     );
+  //   }
 
-    const estAbsent = dto.estAbsent ?? noteExistante.estAbsent;
+  //   const estAbsent = dto.estAbsent ?? noteExistante.estAbsent;
 
-    let valeur = dto.valeur !== undefined ? dto.valeur : noteExistante.valeur;
+  //   let valeur = dto.valeur !== undefined ? dto.valeur : noteExistante.valeur;
 
-    if (estAbsent) {
-      valeur = null;
-    }
+  //   if (estAbsent) {
+  //     valeur = null;
+  //   }
 
-    this.validerNote(valeur, estAbsent);
+  //   this.validerNote(valeur, estAbsent);
 
-    return this.prisma.note.update({
-      where: {
-        id: noteId,
-      },
-      data: {
-        valeur,
-        estAbsent,
-        ...(dto.appreciation !== undefined && {
-          appreciation: dto.appreciation,
-        }),
-      },
-    });
-  }
+  //   return this.prisma.note.update({
+  //     where: {
+  //       id: noteId,
+  //     },
+  //     data: {
+  //       valeur,
+  //       estAbsent,
+  //       ...(dto.appreciation !== undefined && {
+  //         appreciation: dto.appreciation,
+  //       }),
+  //     },
+  //   });
+  // }
 
   // Recuperer les classes avec les matieres affecte a un enseignant
   async getClassesEtMatieresByEnseignant(enseignantId: number) {
