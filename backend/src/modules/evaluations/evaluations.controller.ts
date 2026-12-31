@@ -36,6 +36,32 @@ export class EvaluationsController {
     return this.evaluationsService.findEnseignements();
   }
 
+  @Get('bulletins/preview')
+@ApiOperation({ summary: 'Prévisualiser les moyennes, rangs et décisions d’une classe' })
+previewBulletins(
+  @Query('classeId', ParseIntPipe) classeId: number,
+  @Query('trimestreId', ParseIntPipe) trimestreId: number,
+) {
+  return this.evaluationsService.previewBulletinsClasse(classeId, trimestreId);
+}
+
+  @Post('bulletins/cloturer')
+  @ApiOperation({ summary: 'Valider et enregistrer les bulletins trimestriels d’une classe' })
+  cloturerBulletins(
+    @Body()
+    body: {
+      classeId: number;
+      trimestreId: number;
+      items: { eleveId: number; decision: string; appreciationGen?: string }[];
+    },
+  ) {
+    return this.evaluationsService.cloturerBulletinsClasse(
+      body.classeId,
+      body.trimestreId,
+      body.items ?? [],
+    );
+  }
+
 
   @Delete(':id')
   @ApiOperation({ summary: 'Supprimer une évaluation planifiée' })
