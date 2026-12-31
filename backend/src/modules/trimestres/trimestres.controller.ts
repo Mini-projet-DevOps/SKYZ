@@ -40,7 +40,7 @@ export class TrimestresController {
   }
 
   @Get()
-  @Roles(Role.ADMIN, Role.DIRECTION)
+  @Roles(Role.ADMIN, Role.DIRECTION, Role.ENSEIGNANT)
   findAll() {
     return this.trimestresService.findAll();
   }
@@ -53,7 +53,10 @@ export class TrimestresController {
 
   @Patch(':id')
   @Roles(Role.ADMIN)
-  update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateTrimestreDto) {
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: UpdateTrimestreDto,
+  ) {
     return this.trimestresService.update(id, dto);
   }
 

@@ -1,32 +1,13 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { DirectionPage } from "./pages/direction/DirectionPage";
+import FamillePage from "./pages/famille/FamillePage";
+import { EnseignantPage } from "./pages/enseignant/EnseignantPage";
+import { LoginPage } from "./pages/auth/LoginPage";
 import { RequireRole } from "./auth/RequireRole";
-import { HOME } from "./auth/session";
-import { useAuth } from "./auth/useAuth";
-import { Layout } from "./components/Layout";
-import { Card } from "./components/ui/Card";
 import { AdminPage } from "./pages/admin/AdminPage";
 import { StatsPage } from "./pages/admin/StatsPage";
-import { LoginPage } from "./pages/auth/LoginPage";
-import { DirectionPage } from "./pages/direction/DirectionPage";
-import { FamillePage } from "./pages/famille/FamillePage";
-
-function PlaceholderPage({
-  title,
-  moduleOwner,
-}: {
-  title: string;
-  moduleOwner: string;
-}) {
-  return (
-    <Layout title={title}>
-      <Card title="Module prêt à être développé">
-        <p className="text-slate-600">
-          Espace réservé pour le module de <strong>{moduleOwner}</strong>.
-        </p>
-      </Card>
-    </Layout>
-  );
-}
+import { useAuth } from "./auth/useAuth";
+import { HOME } from "./auth/session";
 
 function HomeRedirect() {
   const user = useAuth();
@@ -44,16 +25,8 @@ export function App() {
           <Route path="statistiques" element={<StatsPage />} />
         </Route>
         <Route path="/direction" element={<DirectionPage />} />
-        <Route
-          path="/enseignant"
-          element={
-            <PlaceholderPage
-              title="Saisie des Notes & Moyennes"
-              moduleOwner="Youba (Enseignant)"
-            />
-          }
-        />
         <Route path="/famille" element={<FamillePage />} />
+        <Route path="/enseignant" element={<EnseignantPage />} />
       </Routes>
     </BrowserRouter>
   );
