@@ -6,7 +6,7 @@ import { Role } from '../../generated/prisma/enums.js';
 import { UsersController } from './users.controller.js';
 
 vi.mock('./users.service.js', () => ({ UsersService: class {} }));
-vi.mock('../common/guards/jwt.guard.js', () => ({ JwtGuard: class {} }));
+vi.mock('../../common/Guard/jwt.guard.js', () => ({ JwtGuard: class {} }));
 
 describe('UsersController', () => {
   const service = {
@@ -59,12 +59,12 @@ describe('UsersController', () => {
       ['findChildren', () => controller.findChildren(2), [2]],
       [
         'linkChild',
-        () => controller.linkChild(1, 2, { enfantId: 3 }),
+        () => controller.linkChild(2, { enfantId: 3 }),
         [2, 3],
       ],
       [
         'unlinkChild',
-        () => controller.unlinkChild(1, 2, 3),
+        () => controller.unlinkChild(2, 3),
         [2, 3],
       ],
     ])('%s : délègue au service', (method, call, args) => {
@@ -73,7 +73,18 @@ describe('UsersController', () => {
     });
   });
 
+  it('findMyChildren : utilise l’id du token', () => {
+    void controller.findMyChildren(7);
+    expect(service.findChildren).toHaveBeenCalledWith(7);
+  });
+
   describe('Gestion des rôles', () => {
+    it('findMyChildren : réservé à PARENT', () => {
+      expect(
+        new Reflector().get(ROLES_KEY, UsersController.prototype.findMyChildren),
+      ).toEqual([Role.PARENT]);
+    });
+
     const rolesOf = (method: keyof UsersController) =>
       new Reflector().getAllAndOverride<string[]>(ROLES_KEY, [
         UsersController.prototype[method],
@@ -106,8 +117,8 @@ describe('UsersController', () => {
       'findChildren',
       'linkChild',
       'unlinkChild',
-    ] as const)('%s : réservé à ADMIN et PARENT', (method) => {
-      expect(rolesOf(method)).toEqual([Role.ADMIN, Role.PARENT]);
+    ] as const)('%s : réservé à ADMIN', (method) => {
+      expect(rolesOf(method)).toEqual([Role.ADMIN]);
     });
   });
 });
