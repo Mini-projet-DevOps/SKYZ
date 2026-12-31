@@ -30,8 +30,15 @@ const CHANGE = 'skyz:session';
 export const getToken = () => localStorage.getItem('skyz_token');
 
 export function saveSession(response: SessionResponse) {
-  const body = response?.data ?? response ?? {};
-  const token: string | undefined = body.accessToken ?? body.access_token ?? body.token;
+  const body = (response?.data ?? response ?? {}) as Record<string, unknown> & {
+    accessToken?: string;
+    access_token?: string;
+    token?: string;
+    username?: string;
+    role?: UserRole;
+    user?: { role?: UserRole };
+  };
+  const token = body.accessToken ?? body.access_token ?? body.token;
   const fields = Object.keys(body).join(', ') || 'aucun';
 
   if (!token) throw new Error(`Token absent. Champs reçus : ${fields}`);
@@ -43,7 +50,7 @@ export function saveSession(response: SessionResponse) {
     // token illisible : on se fie à la réponse
   }
 
-  const role: UserRole | undefined = body.role ?? body.user?.role ?? payload.role;
+  const role = body.role ?? body.user?.role ?? payload.role;
   if (!role || !HOME[role]) throw new Error(`Rôle introuvable. Champs reçus : ${fields}`);
 
   localStorage.setItem('skyz_token', token);

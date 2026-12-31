@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type DependencyList } from 'react';
+import { useCallback, useEffect, useState, type DependencyList } from 'react';
 
 export const errorMessage = (e: unknown) => (e instanceof Error ? e.message : 'Erreur inconnue');
 
@@ -7,30 +7,36 @@ export function useAsync<T>(load: () => Promise<T>, deps: DependencyList = []) {
   const [data, setData] = useState<T>();
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
-  const latest = useRef(0);
+  const [tick, setTick] = useState(0);
 
-  const reload = useCallback(async () => {
-    const call = ++latest.current;
-    setLoading(true);
-    try {
-      const result = await load();
-      if (call !== latest.current) return;
-      setData(result);
-      setError('');
-    } catch (e) {
-      if (call === latest.current) setError(errorMessage(e));
-    } finally {
-      if (call === latest.current) setLoading(false);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, deps);
+  const reload = useCallback(() => {
+    setTick((t) => t + 1);
+  }, []);
 
   useEffect(() => {
-    void reload();
-  }, [reload]);
+    let cancelled = false;
+    load()
+      .then((result) => {
+        if (cancelled) return;
+        setData(result);
+        setError('');
+      })
+      .catch((e) => {
+        if (!cancelled) setError(errorMessage(e));
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tick, ...deps]);
 
   return { data, error, loading, reload };
 }
+
+
 
 /** Exécute une action (création, suppression…) et recharge. */
 export function useAction(reload: () => unknown) {

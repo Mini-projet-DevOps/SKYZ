@@ -10,7 +10,7 @@ vi.mock('../../common/Guard/jwt.guard.js', () => ({ JwtGuard: class {} }));
 describe('StatsController', () => {
   it('délègue au service', () => {
     const service = { getOverview: vi.fn() };
-    new StatsController(service as never).getOverview();
+    void new StatsController(service as never).getOverview();
     expect(service.getOverview).toHaveBeenCalled();
   });
 

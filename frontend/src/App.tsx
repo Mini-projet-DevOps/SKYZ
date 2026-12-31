@@ -8,6 +8,7 @@ import { AdminPage } from "./pages/admin/AdminPage";
 import { StatsPage } from "./pages/admin/StatsPage";
 import { LoginPage } from "./pages/auth/LoginPage";
 import { DirectionPage } from "./pages/direction/DirectionPage";
+import { FamillePage } from "./pages/famille/FamillePage";
 
 function PlaceholderPage({
   title,
@@ -26,6 +27,7 @@ function PlaceholderPage({
     </Layout>
   );
 }
+
 function HomeRedirect() {
   const user = useAuth();
   return <Navigate to={user ? HOME[user.role] : "/login"} replace />;
@@ -40,7 +42,7 @@ export function App() {
         <Route path="/admin" element={<RequireRole roles={["ADMIN"]} />}>
           <Route index element={<AdminPage />} />
           <Route path="statistiques" element={<StatsPage />} />
-        </Route>{" "}
+        </Route>
         <Route path="/direction" element={<DirectionPage />} />
         <Route
           path="/enseignant"
@@ -51,15 +53,7 @@ export function App() {
             />
           }
         />
-        <Route
-          path="/famille"
-          element={
-            <PlaceholderPage
-              title="Notes & Bulletins PDF"
-              moduleOwner="Zakari (Parent / Élève)"
-            />
-          }
-        />
+        <Route path="/famille" element={<FamillePage />} />
       </Routes>
     </BrowserRouter>
   );

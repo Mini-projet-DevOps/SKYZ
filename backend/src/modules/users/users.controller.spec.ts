@@ -74,7 +74,7 @@ describe('UsersController', () => {
   });
 
   it('findMyChildren : utilise l’id du token', () => {
-    controller.findMyChildren(7);
+    void controller.findMyChildren(7);
     expect(service.findChildren).toHaveBeenCalledWith(7);
   });
 
